@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจองบูชาพระพิฆเนศ</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f5f5f5; padding: 20px; text-align: center; }
+        .container { max-width: 500px; background: white; padding: 30px; margin: 0 auto; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .step { display: none; }
+        .step.active { display: block; }
+        input[type="text"], input[type="email"], input[type="tel"], input[type="file"] { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        button { background-color: #ff9900; color: white; border: none; padding: 12px 20px; font-size: 16px; border-radius: 5px; cursor: pointer; width: 100%; margin-top: 15px; }
+        button:hover { background-color: #e68a00; }
+        button:disabled { background-color: #cccccc !important; cursor: not-allowed; }
+        .product-img { max-width: 100%; height: 280px; object-fit: cover; border-radius: 8px; margin-bottom: 15px; display: block; margin-left: auto; margin-right: auto; }
+        .loading { display: none; color: #666; margin-top: 10px; }
+        .slip-img { width: 100%; max-width: 500px; margin: 20px auto; display: block; border-radius: 10px; border: 1px solid #ccc; }
+        
+        .product-info-container { text-align: left; margin: 15px 0; background: #fff9f0; padding: 15px; border-radius: 8px; border: 1px solid #ffe0b3; }
+        .product-title { margin-top: 0; font-weight: bold; color: #cc7a00; font-size: 18px; text-align: center; }
+        .quota-badge { display: block; text-align: center; background: #e11d48; color: white; padding: 5px; border-radius: 5px; font-weight: bold; margin-top: 5px; font-size: 14px; }
+        .soldout-badge { display: none; text-align: center; background: #7f1d1d; color: white; padding: 10px; border-radius: 5px; font-weight: bold; margin: 15px 0; font-size: 16px; }
+
+        .quantity-container { display: flex; align-items: center; justify-content: space-between; margin: 15px 0; padding: 10px; background: #f9f9f9; border-radius: 5px; border: 1px solid #ddd; }
+        .quantity-control { display: flex; align-items: center; }
+        .quantity-btn { width: 35px; height: 35px; background-color: #e0e0e0; color: #333; font-size: 18px; border: none; border-radius: 5px; cursor: pointer; margin: 0; padding: 0; }
+        .quantity-btn:hover { background-color: #d0d0d0; }
+        .quantity-input { width: 50px; text-align: center; font-size: 16px; font-weight: bold; border: none; background: transparent; margin: 0 10px; }
+        
+        .price-display-box { background: #fffbeb; border: 1px dashed #fbbf24; padding: 12px; border-radius: 5px; margin: 15px 0; font-size: 18px; font-weight: bold; color: #b45309; display: flex; justify-content: space-between; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>ระบบจองบูชาพระพิฆเนศ </h2>
+    <h2>คณะสถาปัตยกรรมศาสตร์</h2>
+    
+    <div id="soldOutAlert" class="soldout-badge">❌ ขออภัย ยอดสั่งจองบูชาเต็ม 100 องค์แล้ว ระบบปิดรับการจองชั่วคราว</div>
+
+    <form id="bookingForm">
+        
+        <div id="step1" class="step active">
+            <img id="SlipImage1" src="https://lh3.googleusercontent.com/d/1EostUvxw8m6dTlUCCFj8mXG9gC6z-B5n" alt="วิธีการโอนเงิน" class="slip-img">
+            <h3>ขั้นที่ 1: กรุณากรอกอีเมลของคุณเพื่อเริ่มต้น</h3>
+            
+            <input type="email" id="email" name="email" placeholder="example@gmail.com" required>
+            <button type="button" id="nextBtn" onclick="nextStep(2)">ถัดไป</button>
+        </div>
+
+        <div id="step2" class="step">
+            <h3>ขั้นที่ 2: ตรวจสอบสินค้าและกรอกรายละเอียดการโอน</h3>
+            
+            <img id="productImage" src="https://lh3.googleusercontent.com/d/12quk7qaIzjhmLQK39jPzB-iGUduI4sA4" alt="พระพิฆเนศ องค์เล็ก 1.8 cm." class="product-img">
+            
+            <div class="product-info-container">
+                <p class="product-title">องค์เล็ก ขนาด 1.8 cm. (องค์ละ 459 บาท)</p>
+                <span class="quota-badge" id="quotaText">🔴 จำกัดจำนวนการสร้างทั้งหมดเพียง 100 องค์เท่านั้น</span>
+            </div>
+
+            <div class="quantity-container">
+                <span style="font-weight: bold; color: #333;">จำนวนที่ต้องการจอง:</span>
+                <div class="quantity-control">
+                    <button type="button" class="quantity-btn" id="minusBtn" onclick="changeQuantity(-1)">-</button>
+                    <input type="text" id="quantity" name="quantity" class="quantity-input" value="1" readonly>
+                    <button type="button" class="quantity-btn" id="plusBtn" onclick="changeQuantity(1)">+</button>
+                </div>
+            </div>
+
+            <div class="price-display-box">
+                <span>ยอดเงินที่ต้องโอน:</span>
+                <span><span id="totalPriceText">459</span> บาท</span>
+            </div>
+
+            <input type="text" id="name" name="name" placeholder="ชื่อ-นามสกุล" required>
+            <input type="tel" id="phone" name="phone" placeholder="เบอร์โทรศัพท์" required>
+
+            <img id="SlipImage2" src="https://lh3.googleusercontent.com/d/1V0iSTezML1qx0Q5Hl9ZymI3SJoi3xN9w" alt="วิธีการโอนเงิน" class="slip-img">
+            
+            <div style="background: #fff9f0; border: 2px dashed #ff9900; border-radius: 10px; padding: 15px; margin: 15px 0; text-align: center;">
+                <p style="margin: 0 0 8px 0; color: #666; font-size: 14px;">🏦 บัญชีธนาคารสำหรับโอนเงิน</p>
+                <p style="margin: 0 0 5px 0; color: #ff6600; font-size: 16px; font-weight: bold;">ธนาคารออมสิน (GSB)</p>
+                
+                <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+                    <span id="accountNumber" style="font-size: 22px; font-weight: bold; color: #333; letter-spacing: 2px;">020439399831</span>
+                    <button type="button" onclick="copyAccountNumber(event)" style="width: auto; padding: 8px 16px; margin: 0; font-size: 14px; background: #ff9900;">📋 Copy</button>
+                </div>
+                <p style="margin: 8px 0 0 0; color: #999; font-size: 12px;">ชื่อบัญชี: นางสาวเจนจิรา ขุนทองและนายศุภชัย ศรีขวัญแก้ว</p>
+            </div>
+
+            <label style="text-align: left; display: block; margin-top: 10px; font-weight: bold;">แนบหลักฐานการโอนเงิน (Slip):</label>
+            <input type="file" id="slip" accept="image/*" required>
+            
+            <button type="button" id="submitBtn" onclick="submitData()">ยืนยันการจอง</button>
+            <div id="loadingText" class="loading">กำลังบันทึกข้อมูล กรุณารอสักครู่...</div>
+        </div>
+
+        <div id="step3" class="step">
+            <h3 style="color: green;">🎉 จองสำเร็จ!</h3>
+            <p style="font-size: 18px; font-weight: bold; color: #333;">หมายเลขใบสั่งจองของคุณคือ: <span id="displayOrderNumber" style="color: #ff9900;">-</span></p>
+            <p>ขอขอบพระคุณที่ร่วมบูชาองค์พระพิฆเนศครับ</p>
+            <button type="button" onclick="resetForm()">ย้อนกลับหน้าแรก</button>
+        </div>
+
+    </form>
+</div>
+
+<script>
+    const webAppUrl = "https://script.google.com/macros/s/AKfycbx7wUuIl2gJMz-3A8CzmqQO3yy_RklFhhEEu4NGNqhseW62wwndZCt2XMf3hFr65xHfoA/exec";
+    
+    const PRICE_PER_UNIT = 459; 
+    const MAX_LIMIT = 100;
+    let remainingQuota = 100;
+
+    // 🌟 แก้ไขให้แล้ว: ปิดฟังก์ชันการดึงภาพผ่านสคริปต์ เพื่อให้แสดงผลจากแท็ก HTML โดยตรง
+    function updateProductImage() {
+        // ปล่อยว่างไว้เพื่อใช้รูปภาพจากแท็ก img ด้านบนโดยตรง
+    }
+
+    function checkCurrentQuota() {
+        fetch(webAppUrl)
+        .then(response => response.json())
+        .then(data => {
+            if (data && typeof data.remaining !== 'undefined') {
+                remainingQuota = data.remaining;
+                
+                if (remainingQuota <= 0) {
+                    lockSystem();
+                } else {
+                    document.getElementById('quotaText').innerText = `🔴 จำกัด 100 องค์ (ขณะนี้เหลือให้จองได้อีก ${remainingQuota} องค์)`;
+                    document.getElementById('quotaText').style.background = '#e11d48';
+                    
+                    document.getElementById('soldOutAlert').style.display = 'none';
+                    document.getElementById('nextBtn').disabled = false;
+                    document.getElementById('submitBtn').disabled = false;
+                    document.getElementById('minusBtn').disabled = false;
+                    document.getElementById('plusBtn').disabled = false;
+                }
+            }
+        })
+        .catch(error => console.error("ไม่สามารถดึงข้อมูลโควตาได้:", error));
+    }
+
+    function lockSystem() {
+        document.getElementById('soldOutAlert').style.display = 'block';
+        document.getElementById('nextBtn').disabled = true;
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('minusBtn').disabled = true;
+        document.getElementById('plusBtn').disabled = true;
+        
+        const quotaTextElement = document.getElementById('quotaText');
+        quotaTextElement.innerText = `❌ ขออภัย ยอดจองเต็มครบ 100 องค์แล้ว`;
+        quotaTextElement.style.background = '#7f1d1d';
+    }
+
+    window.onload = function() {
+        checkCurrentQuota();
+        updatePriceDisplay(1);
+    };
+
+    function updatePriceDisplay(qty) {
+        const total = qty * PRICE_PER_UNIT;
+        document.getElementById('totalPriceText').innerText = total.toLocaleString('th-TH');
+    }
+
+    function changeQuantity(amount) {
+        if (remainingQuota <= 0) return;
+        
+        const qtyInput = document.getElementById('quantity');
+        let currentQty = parseInt(qtyInput.value, 10);
+        currentQty += amount;
+        
+        if (currentQty < 1) currentQty = 1;
+        
+        if (currentQty > remainingQuota) {
+            alert(`ขออภัยครับ ตอนนี้เหลือองค์พระให้จองได้อีกเพียง ${remainingQuota} องค์เท่านั้น`);
+            currentQty = remainingQuota;
+        }
+        
+        qtyInput.value = currentQty;
+        updatePriceDisplay(currentQty); 
+    }
+
+    function nextStep(stepNumber) {
+        if (remainingQuota <= 0) {
+            lockSystem();
+            alert('ขออภัยด้วยครับ ยอดจองเต็มจำนวนแล้ว ไม่สามารถดำเนินการต่อได้');
+            return;
+        }
+
+        if (stepNumber === 2) {
+            const emailInput = document.getElementById('email');
+            if (!emailInput.checkValidity() || !emailInput.value) {
+                alert('กรุณากรอกอีเมลให้ถูกต้อง');
+                return;
+            }
+        }
+        document.querySelectorAll('.step').forEach(step => step.classList.remove('active'));
+        document.getElementById('step' + stepNumber).classList.add('active');
+    }
+
+    function submitData() {
+        if (remainingQuota <= 0) {
+            lockSystem();
+            alert('ขออภัยด้วยครับ ยอดสั่งจองเต็มแล้วในขณะนี้');
+            return;
+        }
+
+        const name = document.getElementById('name').value;
+        const phone = document.getElementById('phone').value;
+        const slipFile = document.getElementById('slip').files[0];
+        const quantity = parseInt(document.getElementById('quantity').value, 10);
+        const totalPrice = quantity * PRICE_PER_UNIT; 
+        const selectedSize = "องค์เล็ก 1.8 cm.";
+
+        if (!name || !phone || !slipFile) {
+            alert('กรุณากรอกข้อมูลและแนบสลิปให้ครบถ้วน');
+            return;
+        }
+
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('loadingText').style.display = 'block';
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const base64Data = e.target.result;
+            
+            const formData = new URLSearchParams();
+            formData.append('email', document.getElementById('email').value);
+            formData.append('itemImage', selectedSize); 
+            formData.append('quantity', quantity);
+            formData.append('totalPrice', totalPrice); 
+            formData.append('name', name);
+            formData.append('phone', phone);
+            formData.append('fileData', base64Data);
+            formData.append('fileName', slipFile.name);
+
+            fetch(webAppUrl, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.result === 'success') {
+                    document.getElementById('displayOrderNumber').innerText = data.orderNumber;
+                    nextStep(3); 
+                } else {
+                    alert('เกิดข้อผิดพลาด: ' + data.error);
+                    document.getElementById('submitBtn').disabled = false;
+                    document.getElementById('loadingText').style.display = 'none';
+                    checkCurrentQuota();
+                }
+            })
+            .catch(error => {
+                alert('ไม่สามารถเชื่อมต่อกับระบบได้');
+                document.getElementById('submitBtn').disabled = false;
+                document.getElementById('loadingText').style.display = 'none';
+            });
+        };
+        
+        reader.readAsDataURL(slipFile);
+    }
+
+    function copyAccountNumber(event) {
+        const accountNumber = document.getElementById('accountNumber').innerText;
+        navigator.clipboard.writeText(accountNumber).then(function() {
+            const btn = event.target;
+            const originalText = btn.innerText;
+            btn.innerText = '✅ คัดลอกแล้ว!';
+            btn.style.background = '#22c55e';
+            setTimeout(function() {
+                btn.innerText = originalText;
+                btn.style.background = '#ff9900';
+            }, 2000);
+        }).catch(function() {
+            alert('คัดลอกเลขบัญชีแล้ว: ' + accountNumber);
+        });
+    }
+ 
+    function resetForm() {
+        document.getElementById('email').value = '';
+        document.getElementById('name').value = '';
+        document.getElementById('phone').value = '';
+        document.getElementById('quantity').value = '1';
+        document.getElementById('slip').value = '';
+        
+        document.getElementById('displayOrderNumber').innerText = '-';
+        document.getElementById('submitBtn').disabled = false;
+        document.getElementById('loadingText').style.display = 'none';
+        
+        updatePriceDisplay(1);
+        checkCurrentQuota();
+        nextStep(1);
+    }
+</script>
+
+</body>
+</html>
